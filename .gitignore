@@ -1,0 +1,8 @@
+# ignora binarios y archivos temporales
+*.exe
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+# excluye carpeta de informes y evidencias
+docs/

@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: app-blue-green
+  namespace: taller-rollouts
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: taller-bg
+  template:
+    metadata:
+      labels:
+        app: taller-bg
+    spec:
+      containers:
+        - name: app-web
+          image: taller-rollouts:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: STRATEGY_NAME
+              value: "Blue-Green"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+  strategy:
+    blueGreen:
+      activeService: app-bg-active
+      previewService: app-bg-preview
+      # exige promocion manual antes del corte
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 30

@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: app-canary
+  namespace: taller-rollouts
+spec:
+  # cinco replicas equivalen a veinte porciento
+  replicas: 5
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: taller-canary
+  template:
+    metadata:
+      labels:
+        app: taller-canary
+    spec:
+      containers:
+        - name: app-web
+          image: taller-rollouts:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: STRATEGY_NAME
+              value: "Canary"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+  strategy:
+    canary:
+      # incrementos de veinte con pausas configuradas
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 60s
+        - setWeight: 40
+        - pause: {}
+        - setWeight: 60
+        - pause:
+            duration: 60s
+        - setWeight: 80
+        - pause: {}

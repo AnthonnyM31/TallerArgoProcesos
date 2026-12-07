@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-bg-active
+  namespace: taller-rollouts
+spec:
+  # servicio principal de produccion
+  type: LoadBalancer
+  selector:
+    app: taller-bg
+  ports:
+    - name: http
+      port: 18081
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-bg-preview
+  namespace: taller-rollouts
+spec:
+  # servicio aislado para pruebas previas
+  type: LoadBalancer
+  selector:
+    app: taller-bg
+  ports:
+    - name: http
+      port: 18082
+      targetPort: 8080
