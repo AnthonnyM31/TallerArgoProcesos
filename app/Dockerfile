@@ -6,9 +6,11 @@ WORKDIR /usr/src/app
 COPY server.js ./server.js
 COPY public ./public
 
-# recibe version al construir la imagen
+# recibe version y color opcional al construir la imagen
 ARG APP_VERSION=v1
+ARG APP_COLOR=""
 ENV APP_VERSION=${APP_VERSION}
+ENV APP_COLOR=${APP_COLOR}
 ENV PORT=8080
 
 EXPOSE 8080

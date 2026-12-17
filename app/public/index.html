@@ -3,344 +3,934 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Argo Rollouts - Despliegue Progresivo</title>
+  <title>Argo Rollouts Demo - Despliegue Progresivo</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --accent-border: #bfdbfe;
+      --bg: #050508;
+      --panel: #0e1015;
+      --panel-border: #20232d;
+      --cell-empty: #1b1d23;
+      --cell-border: #0a0b0f;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --argo-orange: #ef7b4d;
+      --green-btn: #22c55e;
+      --red-btn: #ef4444;
+      --accent: #0099ff;
     }
-    body.theme-green {
-      --accent: #047857;
-      --accent-soft: #ecfdf5;
-      --accent-border: #a7f3d0;
-    }
-    body.theme-red {
-      --accent: #b91c1c;
-      --accent-soft: #fef2f2;
-      --accent-border: #fecaca;
-    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 32px 16px;
+      min-height: 100vh;
+      padding: 20px 18px 28px;
+      line-height: 1.4;
     }
-    .container {
-      max-width: 820px;
+
+    .wrapper {
+      max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      gap: 20px;
+      gap: 18px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 24px;
-    }
-    .header {
+
+    /* Header estilo Argo Rollouts Demo */
+    .topbar {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 4px 0 8px;
+      gap: 14px;
       flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 18px;
-      margin-bottom: 18px;
     }
-    .eyebrow {
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: 0.08em;
+      font-size: 20px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .brand .demo {
+      color: var(--argo-orange);
+      font-weight: 600;
+    }
+
+    .strategy-pill {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      color: var(--muted);
       font-size: 12px;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    h1 {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .subtitle {
-      color: var(--muted);
-      font-size: 14px;
-      margin-top: 4px;
-    }
-    .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-      padding: 8px 16px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .meta-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .meta-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .meta-value {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-all;
-    }
-    .features {
-      display: grid;
-      gap: 8px;
-      list-style: none;
-    }
-    .features li {
-      font-size: 14px;
-      padding: 8px 12px;
-      background: var(--accent-soft);
-      border-left: 3px solid var(--accent);
-      border-radius: 4px;
-    }
-    .tester-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 8px;
     }
-    .tester-title {
-      font-size: 16px;
-      font-weight: 600;
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6b7280;
     }
-    .actions {
+
+    .live-dot.active {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Panel superior de controles */
+    .controls-grid {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 40px;
+      align-items: center;
+    }
+
+    .control-row {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
     }
-    button {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 10px 16px;
+
+    .control-label {
       font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
+      letter-spacing: 0.08em;
+      color: #d1d5db;
+      text-transform: uppercase;
     }
-    button.secondary {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .bar-row {
-      display: grid;
+
+    .color-indicator {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
     }
-    .bar-item {
+
+    .color-tag {
+      font-size: 12px;
+      font-family: Consolas, monospace;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(0, 153, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    button {
+      border: none;
+      border-radius: 4px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #ffffff;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-start { background: var(--green-btn); color: #052e16; }
+    .btn-stop { background: var(--red-btn); }
+    .btn-secondary {
+      background: #1c1f29;
+      color: #e5e7eb;
+      border: 1px solid #2e3343;
+      text-transform: none;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 8px 12px;
+    }
+
+    .slider-block {
       display: grid;
       gap: 6px;
     }
-    .bar-label {
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .slider-val {
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 16px;
+      border-radius: 2px;
+      background: #ffffff;
+      border: 2px solid #9ca3af;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 16px;
+      border-radius: 2px;
+      background: #ffffff;
+      border: 2px solid #9ca3af;
+      cursor: pointer;
+    }
+
+    /* Matriz de cuadritos estilo Argo Rollouts Demo */
+    .visual-stage {
+      display: grid;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .bubble-grid {
+      display: grid;
+      grid-template-columns: repeat(30, minmax(0, 1fr));
+      gap: 3px;
+      background: #020204;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    .grid-col {
+      display: grid;
+      grid-template-rows: repeat(8, 1fr);
+      gap: 3px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: var(--cell-empty);
+      border-radius: 2px;
+      position: relative;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .cell.lit {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+
+    .cell.fresh {
+      transform: scale(1.06);
+      z-index: 2;
+    }
+
+    .cell.error-cell::after {
+      content: "";
+      position: absolute;
+      inset: 22%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+    }
+
+    /* Histograma inferior de 30 columnas */
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(30, minmax(0, 1fr));
+      gap: 3px;
+      padding: 0 4px;
+      height: 64px;
+      align-items: end;
+    }
+
+    .hist-slot {
+      height: 100%;
+      background: #14161c;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .hist-fill {
+      width: 100%;
+      height: 0%;
+      transition: height 0.18s ease, background-color 0.18s ease;
+    }
+
+    /* Panel de telemetria y distribucion */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #e5e7eb;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dist-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .dist-item {
+      display: grid;
+      gap: 5px;
+    }
+
+    .dist-label {
       display: flex;
       justify-content: space-between;
       font-size: 13px;
       font-weight: 600;
     }
-    .bar-track {
-      height: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+
+    .dist-track {
+      height: 9px;
+      background: #171922;
       border-radius: 999px;
       overflow: hidden;
+      border: 1px solid #252836;
     }
-    .bar-fill {
+
+    .dist-fill {
       height: 100%;
       width: 0%;
       transition: width 0.2s ease;
     }
-    .fill-v1 { background: #1d4ed8; }
-    .fill-v2 { background: #047857; }
-    .fill-v3 { background: #b91c1c; }
-    .log-line {
-      font-family: Consolas, monospace;
-      font-size: 12px;
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-box {
+      background: #090a0e;
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
       color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
+      margin-bottom: 3px;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 600;
+      font-family: Consolas, monospace;
+      color: #f9fafb;
+      word-break: break-all;
+    }
+
+    .pods-log {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--panel-border);
+      padding-top: 10px;
       word-break: break-word;
+    }
+
+    @media (max-width: 860px) {
+      .strategy-pill {
+        position: static;
+        transform: none;
+      }
+      .controls-grid,
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .bubble-grid,
+      .bar-chart {
+        gap: 2px;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <section class="card">
-      <div class="header">
-        <div>
-          <div class="eyebrow" id="strategyLabel">Argo Rollouts</div>
-          <h1 id="appTitle">Cargando version</h1>
-          <p class="subtitle" id="appSubtitle">Validando estado del servicio</p>
+  <main class="wrapper">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="30" r="22" fill="#ef7b4d"/>
+          <path d="M16 44c0 6 4 11 7 11s3-5 5-5 3 5 4 5 2-5 4-5 3 5 5 5 7-5 7-11" fill="#ef7b4d"/>
+          <circle cx="24" cy="27" r="4.5" fill="#ffffff"/>
+          <circle cx="40" cy="27" r="4.5" fill="#ffffff"/>
+          <circle cx="24.8" cy="27.2" r="2.2" fill="#111827"/>
+          <circle cx="40.8" cy="27.2" r="2.2" fill="#111827"/>
+          <path d="M25 36c2 2.5 12 2.5 14 0" stroke="#111827" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span>ARGO ROLLOUTS <span class="demo">DEMO</span></span>
+      </div>
+      <div class="strategy-pill">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="strategyLabel">Estrategia Argo Rollouts</span>
+      </div>
+    </header>
+
+    <section class="controls-grid">
+      <div class="control-row">
+        <span class="control-label">COLOR</span>
+        <div class="color-indicator">
+          <span class="color-tag" id="versionTag">v1</span>
+          <div class="color-swatch" id="colorSwatch"></div>
         </div>
-        <span class="badge" id="versionBadge">v1</span>
       </div>
 
-      <div class="meta-grid">
-        <div class="meta-box">
-          <div class="meta-label">Pod de respuesta</div>
-          <div class="meta-value" id="podName">-</div>
-        </div>
-        <div class="meta-box">
-          <div class="meta-label">Codigo HTTP</div>
-          <div class="meta-value" id="httpStatus">200</div>
-        </div>
-        <div class="meta-box">
-          <div class="meta-label">Estado operativo</div>
-          <div class="meta-value" id="opStatus">healthy</div>
-        </div>
-        <div class="meta-box">
-          <div class="meta-label">Hora UTC</div>
-          <div class="meta-value" id="tsValue">-</div>
-        </div>
+      <div class="btn-group">
+        <button id="startBtn" class="btn-start" type="button">START</button>
+        <button id="stopBtn" class="btn-stop" type="button">STOP</button>
+        <button id="batchBtn" class="btn-secondary" type="button">Probar 20</button>
+        <button id="resetBtn" class="btn-secondary" type="button">Reiniciar</button>
       </div>
 
-      <ul class="features" id="featureList"></ul>
+      <div class="slider-block">
+        <div class="slider-head">
+          <span class="control-label">LATENCY</span>
+          <span class="slider-val" id="latencyValue">0s</span>
+        </div>
+        <input id="latencySlider" type="range" min="0" max="5000" step="500" value="0">
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-head">
+          <span class="control-label">ERROR</span>
+          <span class="slider-val" id="errorValue">0%</span>
+        </div>
+        <input id="errorSlider" type="range" min="0" max="100" step="5" value="0">
+      </div>
     </section>
 
-    <section class="card">
-      <div class="tester-head">
-        <div>
-          <div class="tester-title">Validador de distribucion de trafico</div>
-          <div class="subtitle">Lote de 20 peticiones independientes al servicio</div>
+    <section class="visual-stage" aria-label="Monitor de peticiones en vivo">
+      <div class="bubble-grid" id="bubbleGrid"></div>
+      <div class="bar-chart" id="barChart"></div>
+    </section>
+
+    <section class="telemetry-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Distribucion de trafico en vivo</div>
+            <div class="panel-sub" id="appSubtitle">Esperando peticiones...</div>
+          </div>
+          <span class="color-tag" id="totalReqTag">0 reqs</span>
         </div>
-        <div class="actions">
-          <button id="runBtn" type="button">Probar 20 peticiones</button>
-          <button id="resetBtn" class="secondary" type="button">Reiniciar</button>
-        </div>
+        <div class="dist-list" id="distList"></div>
       </div>
 
-      <div class="bar-row">
-        <div class="bar-item">
-          <div class="bar-label"><span>v1 Estable</span><span id="statV1">0 de 0 - 0%</span></div>
-          <div class="bar-track"><div class="bar-fill fill-v1" id="barV1"></div></div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="appTitle">Estado del servicio</div>
+            <div class="panel-sub">Ultima respuesta recibida</div>
+          </div>
         </div>
-        <div class="bar-item">
-          <div class="bar-label"><span>v2 Nueva</span><span id="statV2">0 de 0 - 0%</span></div>
-          <div class="bar-track"><div class="bar-fill fill-v2" id="barV2"></div></div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <div class="meta-label">Pod de respuesta</div>
+            <div class="meta-value" id="podName">-</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Codigo HTTP</div>
+            <div class="meta-value" id="httpStatus">200</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Latencia medida</div>
+            <div class="meta-value" id="measuredLatency">0 ms</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Estado operativo</div>
+            <div class="meta-value" id="opStatus">healthy</div>
+          </div>
         </div>
-        <div class="bar-item">
-          <div class="bar-label"><span>v3-broken Error 500</span><span id="statV3">0 de 0 - 0%</span></div>
-          <div class="bar-track"><div class="bar-fill fill-v3" id="barV3"></div></div>
-        </div>
+        <div class="pods-log" id="podsLog">Pods alcanzados: ninguno aun.</div>
       </div>
-
-      <div class="log-line" id="summaryLog">Sin peticiones ejecutadas aun.</div>
     </section>
   </main>
 
   <script>
     const initialPayload = __INITIAL_PAYLOAD__;
+    const COLS = 30;
+    const ROWS = 8;
+    const TICK_MS = 350;
+    const BURST_SIZE = 5;
+    const MAX_IN_FLIGHT = 12;
+    const WINDOW_SIZE = 100;
 
-    // aplica estilos y datos de version
-    function renderPayload(data) {
-      document.body.className = 'theme-' + data.theme;
-      document.getElementById('strategyLabel').textContent = 'Estrategia ' + data.strategy;
-      document.getElementById('appTitle').textContent = data.title;
-      document.getElementById('appSubtitle').textContent = data.subtitle;
-      document.getElementById('versionBadge').textContent = data.version.toUpperCase();
-      document.getElementById('podName').textContent = data.pod;
-      document.getElementById('httpStatus').textContent = 'HTTP ' + data.httpCode;
-      document.getElementById('opStatus').textContent = data.status;
-      document.getElementById('tsValue').textContent = data.timestamp;
+    const FALLBACK_COLORS = {
+      blue: '#0099ff',
+      green: '#10b981',
+      red: '#ef4444',
+      yellow: '#facc15',
+      orange: '#f97316',
+      purple: '#a855f7',
+      cyan: '#06b6d4',
+      pink: '#ec4899'
+    };
 
-      const list = document.getElementById('featureList');
-      list.innerHTML = '';
-      data.features.forEach((item) => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        list.appendChild(li);
+    const gridCols = [];
+    const barFills = [];
+    const columnState = Array.from({ length: COLS }, () => ({
+      cells: new Array(ROWS).fill(null),
+      latencyTotal: 0,
+      count: 0,
+      errors: 0,
+      colorCounts: {}
+    }));
+
+    const stats = {
+      total: 0,
+      errors: 0,
+      recent: [],
+      pods: new Set()
+    };
+
+    let isRunning = false;
+    let tickTimer = null;
+    let inFlight = 0;
+    let reqCounter = 0;
+    let activeControllers = new Set();
+
+    function safeColor(data) {
+      if (data && typeof data.colorHex === 'string' && /^#[0-9a-f]{3,8}$/i.test(data.colorHex)) {
+        return data.colorHex;
+      }
+      if (data && data.theme && FALLBACK_COLORS[data.theme]) {
+        return FALLBACK_COLORS[data.theme];
+      }
+      return FALLBACK_COLORS.blue;
+    }
+
+    function initVisualGrid() {
+      const gridEl = document.getElementById('bubbleGrid');
+      const chartEl = document.getElementById('barChart');
+      gridEl.innerHTML = '';
+      chartEl.innerHTML = '';
+
+      for (let c = 0; c < COLS; c++) {
+        const colEl = document.createElement('div');
+        colEl.className = 'grid-col';
+        const rowEls = [];
+        for (let r = 0; r < ROWS; r++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          colEl.appendChild(cell);
+          rowEls.push(cell);
+        }
+        gridEl.appendChild(colEl);
+        gridCols.push(rowEls);
+
+        const slot = document.createElement('div');
+        slot.className = 'hist-slot';
+        const fill = document.createElement('div');
+        fill.className = 'hist-fill';
+        slot.appendChild(fill);
+        chartEl.appendChild(slot);
+        barFills.push(fill);
+      }
+    }
+
+    function renderGrid() {
+      for (let c = 0; c < COLS; c++) {
+        const col = columnState[c];
+        const rowEls = gridCols[c];
+        for (let r = 0; r < ROWS; r++) {
+          const entry = col.cells[r];
+          const el = rowEls[r];
+          if (!entry) {
+            el.className = 'cell';
+            el.style.backgroundColor = '';
+            el.title = '';
+          } else {
+            el.className = 'cell lit' + (entry.isError ? ' error-cell' : '') + (entry.fresh ? ' fresh' : '');
+            el.style.backgroundColor = entry.color;
+            el.title = entry.label;
+            entry.fresh = false;
+          }
+        }
+
+        const fill = barFills[c];
+        if (col.count === 0) {
+          fill.style.height = '0%';
+          fill.style.background = 'transparent';
+        } else {
+          const avgLat = col.latencyTotal / col.count;
+          const pctFromLoad = Math.min(100, Math.max(18, Math.round((col.count / ROWS) * 45 + (avgLat / 2000) * 55)));
+          fill.style.height = pctFromLoad + '%';
+          const entries = Object.entries(col.colorCounts);
+          if (entries.length === 1) {
+            fill.style.background = entries[0][0];
+          } else {
+            let acc = 0;
+            const stops = entries.map(([clr, cnt]) => {
+              const startPct = Math.round((acc * 100) / col.count);
+              acc += cnt;
+              const endPct = Math.round((acc * 100) / col.count);
+              return `${clr} ${startPct}% ${endPct}%`;
+            });
+            fill.style.background = `linear-gradient(to top, ${stops.join(', ')})`;
+          }
+        }
+      }
+    }
+
+    function shiftColumnsLeft() {
+      columnState.shift();
+      columnState.push({
+        cells: new Array(ROWS).fill(null),
+        latencyTotal: 0,
+        count: 0,
+        errors: 0,
+        colorCounts: {}
       });
     }
 
-    const counts = { v1: 0, v2: 0, 'v3-broken': 0, total: 0, pods: new Set() };
-
-    // actualiza barras de porcentaje en pantalla
-    function updateBars() {
-      const t = counts.total || 1;
-      const p1 = Math.round(counts.v1 * 100 / t);
-      const p2 = Math.round(counts.v2 * 100 / t);
-      const p3 = Math.round(counts['v3-broken'] * 100 / t);
-
-      document.getElementById('statV1').textContent = `${counts.v1} de ${counts.total} - ${p1}%`;
-      document.getElementById('statV2').textContent = `${counts.v2} de ${counts.total} - ${p2}%`;
-      document.getElementById('statV3').textContent = `${counts['v3-broken']} de ${counts.total} - ${p3}%`;
-
-      document.getElementById('barV1').style.width = `${counts.total ? p1 : 0}%`;
-      document.getElementById('barV2').style.width = `${counts.total ? p2 : 0}%`;
-      document.getElementById('barV3').style.width = `${counts.total ? p3 : 0}%`;
-
-      document.getElementById('summaryLog').textContent =
-        counts.total === 0
-          ? 'Sin peticiones ejecutadas aun.'
-          : `Total: ${counts.total} peticiones | Pods alcanzados: ${Array.from(counts.pods).join(', ')}`;
+    function pushCellToRightmostColumn(color, isError, latencyMs, label) {
+      const rightCol = columnState[COLS - 1];
+      const emptyRows = [];
+      for (let r = 0; r < ROWS; r++) {
+        if (!rightCol.cells[r]) emptyRows.push(r);
+      }
+      if (emptyRows.length === 0) {
+        shiftColumnsLeft();
+        return pushCellToRightmostColumn(color, isError, latencyMs, label);
+      }
+      const chosenRow = emptyRows[Math.floor(Math.random() * emptyRows.length)];
+      rightCol.cells[chosenRow] = { color, isError, fresh: true, label };
+      rightCol.count += 1;
+      rightCol.latencyTotal += latencyMs;
+      if (isError) rightCol.errors += 1;
+      rightCol.colorCounts[color] = (rightCol.colorCounts[color] || 0) + 1;
     }
 
-    // ejecuta lote de peticiones sin cache
-    async function runBatch() {
-      const btn = document.getElementById('runBtn');
+    function renderMetadata(data, latencyMs) {
+      const color = safeColor(data);
+      document.documentElement.style.setProperty('--accent', color);
+      const swatch = document.getElementById('colorSwatch');
+      swatch.style.backgroundColor = color;
+      swatch.style.boxShadow = `0 0 14px ${color}66`;
+
+      document.getElementById('versionTag').textContent = `${data.version} (${data.theme})`;
+      document.getElementById('strategyLabel').textContent = `Estrategia ${data.strategy}`;
+      document.getElementById('appTitle').textContent = data.title;
+      document.getElementById('appSubtitle').textContent = data.subtitle;
+      document.getElementById('podName').textContent = data.pod;
+      document.getElementById('httpStatus').textContent = `HTTP ${data.httpCode}`;
+      document.getElementById('httpStatus').style.color = data.httpCode >= 500 ? '#f87171' : '#34d399';
+      document.getElementById('measuredLatency').textContent = `${Math.round(latencyMs)} ms`;
+      document.getElementById('opStatus').textContent = data.status;
+    }
+
+    function recordRecent(key, label, color, pod) {
+      stats.recent.push({ key, label, color, pod });
+      if (stats.recent.length > WINDOW_SIZE) {
+        stats.recent.shift();
+      }
+    }
+
+    function renderDistribution() {
+      const distList = document.getElementById('distList');
+      distList.innerHTML = '';
+
+      const windowTotal = stats.recent.length;
+      if (windowTotal === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'panel-sub';
+        empty.textContent = 'Sin peticiones ejecutadas aun.';
+        distList.appendChild(empty);
+      } else {
+        const buckets = new Map();
+        stats.recent.forEach((entry) => {
+          const item = buckets.get(entry.key) || {
+            key: entry.key,
+            label: entry.label,
+            color: entry.color,
+            count: 0
+          };
+          item.count += 1;
+          buckets.set(entry.key, item);
+        });
+
+        const entries = Array.from(buckets.values());
+        entries.sort((a, b) => a.key.localeCompare(b.key));
+
+        entries.forEach((item) => {
+          const pct = Math.round((item.count * 100) / windowTotal);
+
+          const row = document.createElement('div');
+          row.className = 'dist-item';
+
+          const labelRow = document.createElement('div');
+          labelRow.className = 'dist-label';
+
+          const left = document.createElement('span');
+          left.textContent = item.label;
+
+          const right = document.createElement('span');
+          right.textContent = `${item.count} de ${windowTotal} (${pct}%)`;
+
+          labelRow.appendChild(left);
+          labelRow.appendChild(right);
+
+          const track = document.createElement('div');
+          track.className = 'dist-track';
+
+          const fill = document.createElement('div');
+          fill.className = 'dist-fill';
+          fill.style.width = `${pct}%`;
+          fill.style.backgroundColor = item.color;
+
+          track.appendChild(fill);
+          row.appendChild(labelRow);
+          row.appendChild(track);
+          distList.appendChild(row);
+        });
+      }
+
+      const recentPods = new Set(stats.recent.map((e) => e.pod).filter(Boolean));
+      const podsToShow = recentPods.size > 0 ? recentPods : stats.pods;
+      document.getElementById('totalReqTag').textContent = `Ventana ${windowTotal} | Total ${stats.total} (${stats.errors} err)`;
+      document.getElementById('podsLog').textContent = podsToShow.size === 0
+        ? 'Pods alcanzados: ninguno aun.'
+        : `Pods alcanzados (${podsToShow.size}): ${Array.from(podsToShow).join(', ')}`;
+    }
+
+    async function sendOneRequest(force = false) {
+      if (!force && inFlight >= MAX_IN_FLIGHT) return;
+      inFlight += 1;
+      reqCounter += 1;
+      const controller = new AbortController();
+      activeControllers.add(controller);
+
+      const simLatency = Number(document.getElementById('latencySlider').value || 0);
+      const simError = Number(document.getElementById('errorSlider').value || 0);
+
+      let url = `/api/info?n=${Date.now()}-${reqCounter}`;
+      if (simLatency > 0) url += `&simLatency=${simLatency}`;
+      if (simError > 0) url += `&simError=${simError}`;
+
+      const start = performance.now();
+      try {
+        const resp = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        const elapsed = performance.now() - start;
+        const data = await resp.json();
+        const isError = resp.status >= 500 || data.httpCode >= 500;
+        const color = isError ? '#ef4444' : safeColor(data);
+        const bucketKey = isError && data.simulatedError
+          ? `${data.version}-sim-error`
+          : `${data.version}-${data.theme}`;
+        const bucketLabel = isError
+          ? `${data.version} (HTTP ${data.httpCode} Error)`
+          : `${data.version} (${data.theme})`;
+
+        recordRecent(bucketKey, bucketLabel, color, data.pod);
+        stats.total += 1;
+        if (isError) stats.errors += 1;
+        if (data.pod) stats.pods.add(data.pod);
+
+        pushCellToRightmostColumn(
+          color,
+          isError,
+          elapsed,
+          `${data.version} | ${data.pod} | HTTP ${data.httpCode} | ${Math.round(elapsed)}ms`
+        );
+        renderMetadata(data, elapsed);
+        renderGrid();
+        renderDistribution();
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          const elapsed = performance.now() - start;
+          stats.total += 1;
+          stats.errors += 1;
+          recordRecent('network-error', 'Error de red / Timeout', '#ef4444', null);
+          pushCellToRightmostColumn('#ef4444', true, elapsed, 'Error de conexion');
+          renderGrid();
+          renderDistribution();
+        }
+      } finally {
+        activeControllers.delete(controller);
+        inFlight -= 1;
+      }
+    }
+
+    function runTick() {
+      if (!isRunning) return;
+      shiftColumnsLeft();
+      const available = Math.max(0, MAX_IN_FLIGHT - inFlight);
+      const count = Math.min(BURST_SIZE, available);
+      for (let i = 0; i < count; i++) {
+        sendOneRequest();
+      }
+      renderGrid();
+    }
+
+    function startStream() {
+      if (isRunning) return;
+      isRunning = true;
+      document.getElementById('liveDot').classList.add('active');
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('stopBtn').disabled = false;
+      runTick();
+      tickTimer = setInterval(runTick, TICK_MS);
+    }
+
+    function stopStream() {
+      isRunning = false;
+      if (tickTimer) {
+        clearInterval(tickTimer);
+        tickTimer = null;
+      }
+      activeControllers.forEach((ctrl) => ctrl.abort());
+      activeControllers.clear();
+      document.getElementById('liveDot').classList.remove('active');
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('stopBtn').disabled = true;
+    }
+
+    async function runBatch20() {
+      const btn = document.getElementById('batchBtn');
       btn.disabled = true;
       for (let i = 0; i < 20; i++) {
-        try {
-          const resp = await fetch('/api/info?n=' + Date.now() + '-' + i, { cache: 'no-store' });
-          const data = await resp.json();
-          if (counts[data.version] !== undefined) {
-            counts[data.version] += 1;
-          }
-          counts.total += 1;
-          counts.pods.add(data.pod);
-        } catch (err) {
-          counts.total += 1;
-        }
-        updateBars();
+        if (i % 5 === 0) shiftColumnsLeft();
+        await sendOneRequest(true);
       }
       btn.disabled = false;
     }
 
-    document.getElementById('runBtn').addEventListener('click', runBatch);
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      counts.v1 = 0;
-      counts.v2 = 0;
-      counts['v3-broken'] = 0;
-      counts.total = 0;
-      counts.pods.clear();
-      updateBars();
+    function resetAll() {
+      stats.total = 0;
+      stats.errors = 0;
+      stats.recent = [];
+      stats.pods.clear();
+      for (let c = 0; c < COLS; c++) {
+        columnState[c] = {
+          cells: new Array(ROWS).fill(null),
+          latencyTotal: 0,
+          count: 0,
+          errors: 0,
+          colorCounts: {}
+        };
+      }
+      renderGrid();
+      renderDistribution();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startStream);
+    document.getElementById('stopBtn').addEventListener('click', stopStream);
+    document.getElementById('batchBtn').addEventListener('click', runBatch20);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+    document.getElementById('latencySlider').addEventListener('input', (e) => {
+      const sec = (Number(e.target.value) / 1000).toFixed(1).replace(/\.0$/, '');
+      document.getElementById('latencyValue').textContent = `${sec}s`;
     });
 
-    renderPayload(initialPayload);
+    document.getElementById('errorSlider').addEventListener('input', (e) => {
+      document.getElementById('errorValue').textContent = `${e.target.value}%`;
+    });
+
+    initVisualGrid();
+    renderMetadata(initialPayload, 0);
+    renderDistribution();
+    startStream();
   </script>
 </body>
 </html>

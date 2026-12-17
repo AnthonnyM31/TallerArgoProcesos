@@ -9,10 +9,10 @@ Implementacion practica de estrategias de liberacion progresiva **Canary** y **B
 
 ## Estructura del proyecto
 
-- `app/`: Aplicacion web ligera en Node.js con interfaz visual diferenciada por version y probador de trafico en vivo.
-  - `taller-rollouts:v1`: Tema azul, respuesta HTTP 200, version estable inicial.
-  - `taller-rollouts:v2`: Tema verde esmeralda, respuesta HTTP 200, nueva version.
-  - `taller-rollouts:v3-broken`: Tema rojo de alerta, respuesta HTTP 500 para simular errores en produccion.
+- `app/`: Aplicacion web ligera en Node.js con monitor visual en tiempo real estilo Argo Rollouts Demo (grilla de respuestas por color, histograma de columnas, controles `START`/`STOP`, sliders `LATENCY`/`ERROR` y medidor de distribucion de trafico en vivo).
+  - `taller-rollouts:v1`: Tema azul (`#0099ff`), respuesta HTTP 200, version estable inicial.
+  - `taller-rollouts:v2`: Tema verde esmeralda (`#10b981`), respuesta HTTP 200, nueva version.
+  - `taller-rollouts:v3-broken`: Tema rojo de alerta (`#ef4444`), respuesta HTTP 500 para simular errores en produccion.
 - `k8s/namespace.yaml`: Namespace dedicado `taller-rollouts`.
 - `k8s/canary/`: Recurso `Rollout` con 5 replicas, incrementos del 20%, pausas temporizadas de 60s, pausas indefinidas de promocion manual y servicio LoadBalancer en el puerto `18080`.
 - `k8s/blue-green/`: Recurso `Rollout` con `autoPromotionEnabled: false`, servicio `active` en el puerto `18081` y servicio `preview` en el puerto `18082`.
@@ -62,4 +62,10 @@ kubectl apply -f k8s/blue-green/rollout-bg.yaml
 kubectl argo rollouts set image app-blue-green app-web=taller-rollouts:v2 -n taller-rollouts
 kubectl argo rollouts promote app-blue-green -n taller-rollouts
 ```
+
+## Monitor visual y personalizacion en vivo
+
+- **Flujo continuo (`START` / `STOP`)**: al abrir `http://localhost:18080`, `18081` o `18082`, la interfaz envia rafagas de peticiones reales a `/api/info` y pinta cada respuesta en la grilla segun la version/color del pod que respondio, manteniendo una ventana movil de las ultimas 100 peticiones para reflejar los cambios de peso en vivo.
+- **Sliders `LATENCY` y `ERROR`**: inyectan retardo (0s a 5s) o tasa de errores HTTP 500 (0% a 100%) en `/api/info` sin afectar `/healthz` ni las pruebas CLI de `test-traffic.ps1`.
+- **Variables opcionales en el contenedor o build**: `APP_COLOR` (`blue`, `green`, `red`, `yellow`, `orange`, `purple`, `cyan`, `pink` o hex), `APP_TITLE`, `APP_SUBTITLE`, `APP_LATENCY_MS` y `APP_ERROR_RATE`. Tambien puedes construir versiones adicionales con `.\scripts\build-images.ps1 -Versions v4` o `docker build --build-arg APP_VERSION=v4 --build-arg APP_COLOR=yellow -t taller-rollouts:v4 ./app`.
 
